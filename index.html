@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <meta name="description" content="Русский справочник Petit Planet: где добыть материалы, кого взять в Starsea Voyage, рецепты, соседи и коды планет.">
+  <title>Planet Solver — справочник Petit Planet</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">К содержимому</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#home" aria-label="Planet Solver — главная"><span class="brand-mark">✦</span><span>planet<span class="brand-light">solver</span><small>PETIT PLANET COMPANION</small></span></a>
+    <div class="game-badge"><span class="game-orbit">🪐</span><span>Petit Planet<small>Неофициальный справочник</small></span><span class="status-dot"></span></div>
+    <nav aria-label="Разделы справочника">
+      <a class="nav-link" data-nav="home" href="#home"><span data-icon="grid"></span>Обзор справочника</a>
+      <p class="nav-label">ЭНЦИКЛОПЕДИЯ</p>
+      <a class="nav-link" data-nav="neighbors" href="#neighbors"><span data-icon="users"></span>Соседи</a>
+      <a class="nav-link" data-nav="materials" href="#materials"><span data-icon="box"></span>Предметы и материалы</a>
+      <a class="nav-link" data-nav="creatures" href="#creatures"><span data-icon="fish"></span>Живые существа</a>
+      <a class="nav-link" data-nav="plants" href="#plants"><span data-icon="leaf"></span>Растения и урожай</a>
+      <a class="nav-link" data-nav="recipes" href="#recipes"><span data-icon="bowl"></span>Кулинария</a>
+      <a class="nav-link" data-nav="furniture" href="#furniture"><span data-icon="chair"></span>Мебель и декор</a>
+      <a class="nav-link" data-nav="clothing" href="#clothing"><span data-icon="shirt"></span>Гардероб</a>
+      <p class="nav-label">ИССЛЕДОВАНИЕ</p>
+      <a class="nav-link" data-nav="voyage" href="#voyage"><span data-icon="compass"></span>Starsea Voyage<span class="mini-new">NEW</span></a>
+      <a class="nav-link" data-nav="luca" href="#luca"><span data-icon="tree"></span>Luca Arbor</a>
+      <a class="nav-link" data-nav="guides" href="#guides"><span data-icon="book"></span>Гайды и советы</a>
+      <p class="nav-label">СООБЩЕСТВО</p>
+      <a class="nav-link" data-nav="planets" href="#planets"><span data-icon="planet"></span>Планеты и магазины</a>
+      <a class="nav-link" data-nav="saved" href="#saved"><span data-icon="bookmark"></span>Мои закладки<span class="nav-count" id="saved-count">0</span></a>
+    </nav>
+    <a class="sidebar-bottom" href="#sources"><span data-icon="check"></span><span>У каждой записи — источник<small>Проверено 8 декабря 2026</small></span><span>↗</span></a>
+  </aside>
+  <button class="menu-scrim" id="menu-scrim" data-action="close-menu" aria-label="Закрыть меню" hidden tabindex="-1"></button>
+  <div class="page-shell">
+    <header class="topbar">
+      <button class="icon-button mobile-menu" aria-label="Открыть меню" aria-expanded="false" data-action="menu"><span data-icon="menu"></span></button>
+      <div class="breadcrumb"><span class="tiny-planet">✦</span> Petit Planet <span>/</span> <b id="crumb">Обзор</b></div>
+      <button class="search-trigger" data-action="search" aria-label="Поиск по справочнику"><span data-icon="search"></span><span>Найти что-нибудь…</span><kbd>Ctrl K</kbd></button>
+      <span class="language">RU <span>⌄</span></span>
+      <a class="icon-button top-bookmark" href="#saved" aria-label="Мои закладки"><span data-icon="bookmark"></span></a>
+    </header>
+    <main id="content" tabindex="-1"></main>
+    <footer><span><b>planet<span class="brand-light">solver</span></b> <span class="footer-dot">·</span> Сделано для исследователей маленьких планет</span><a href="#sources">Источники и о проекте ↗</a><p>Неофициальный фан-проект. Petit Planet и игровые иллюстрации принадлежат HoYoverse. Русские названия — перевод для справочника.</p></footer>
+  </div>
+  <dialog id="search-dialog" class="search-dialog"><div class="search-top"><span data-icon="search"></span><input id="global-search" type="search" placeholder="Предмет, сосед, остров или гайд…" aria-label="Поиск по всему справочнику"><button class="icon-button" data-action="close-search" aria-label="Закрыть поиск">✕</button></div><div id="search-results"></div><div class="search-hint">Поиск по русским и игровым названиям <kbd>Esc</kbd> закрыть</div></dialog>
+  <dialog id="detail-dialog" class="detail-dialog"><button class="dialog-close icon-button" data-action="close-detail" aria-label="Закрыть карточку">✕</button><div id="detail-content"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
