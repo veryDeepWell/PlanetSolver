@@ -14,7 +14,7 @@ const sandbox = vm.createContext({
   location: {hash:''}
 });
 vm.runInContext(fs.readFileSync(path.join(root,'data.js'),'utf8'), sandbox);
-for(const file of ['content.js','catalog-data.js','catalog-extra.js','catalog.js','cooking-data.js','cooking.js','catalog-ui.js','cooking-ui.js','locale-data.js','locale-ui.js','locale-guides.js','locale-core.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'), sandbox);
+for(const file of ['content.js','catalog-data.js','catalog-extra.js','catalog.js','cooking-data.js','cooking.js','farming-data.js','farming.js','farming-ui.js','catalog-ui.js','cooking-ui.js','locale-data.js','locale-ui.js','locale-guides.js','locale-core.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'), sandbox);
 // Render functions are exercised independently; the live browser checks cover DOM events.
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8').replace('hydrateIcons();render();',''), sandbox);
 const run = code => vm.runInContext(code, sandbox);
@@ -57,6 +57,44 @@ assert.ok(testBed.includes('#item/bamboo-log') && testBed.includes('#item/broken
 assert.ok(run("detailHtml(itemById('mauve-lily'))").includes('Известные родители'));
 assert.ok(run("detailHtml(itemById('iron-ore'))").includes('Используется в изготовлении'));
 assert.ok(run("detailHtml(itemById('blissful-floral-fruit-tea'))").includes('href="#item/white-lily"'));
+// Farming: complete families, explicit unknowns, whole-plant economics and true recipe eligibility.
+assert.equal(run('FARMING_CROPS.length'),17);
+assert.ok(run('FARMING_CROPS.every(c=>c.entry&&c.variants.length===5&&c.crowns.length===4&&[...c.variants,...c.crowns].every(v=>v.entry))'));
+assert.equal(run("FARMING_BY_ID.get('passion-fruit').firstDays"),null,'Unknown timing must not be inferred from stages');
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('garlic'))"),null,'Unknown seed costs must not be free');
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('passion-fruit'),{seed:0})"),null);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('carrot')).net"),70);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('carrot')).days"),4);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('carrot'),{yieldEach:3}).net"),214);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('wheat'),{plots:35}).net"),350);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('carrot'),{plots:2,yieldEach:2,seed:2,price:30,first:2,regrow:2,extra:10}).net"),346);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('carrot'),{regrow:2}).days"),6);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('wheat'),{plots:91})"),null);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('wheat'),{yieldEach:4})"),null);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('wheat'),{seed:-1})"),null);
+assert.equal(run("farmingProfit(FARMING_BY_ID.get('wheat'),{first:0})"),null);
+assert.equal(run("recipePlantFilter(new URLSearchParams('ingredient=not-an-item')).ingredients.length"),0);
+assert.ok(run("recipePlantFilterControl(new URLSearchParams('ingredient=iron-ore'))").includes('value="ingredient:iron-ore" selected'), 'Invalid ingredient must not silently clear the filter');
+assert.equal(run("COOKING_RECIPES.filter(r=>recipeAcceptsPlant(r,recipePlantFilter(new URLSearchParams('crop=not-a-crop')))).length"),0);
+for(const crop of run('FARMING_CROPS')){
+ const matches=run(`COOKING_RECIPES.filter(r=>recipeAcceptsPlant(r,recipePlantFilter(new URLSearchParams('crop=${crop.id}'))))`);
+ assert.ok(matches.length,`No recipe links for ${crop.id}`);
+ for(const variant of [...crop.variants,...crop.crowns]){
+  const expected=run(`COOKING_RECIPES.filter(r=>r.slots.some(s=>cookingIngredientMatches(COOKING_INGREDIENT_BY_ID.get('${variant.entry.id}'),s))).map(r=>r.id)`);
+  const actual=run(`COOKING_RECIPES.filter(r=>recipeAcceptsPlant(r,recipePlantFilter(new URLSearchParams('ingredient=${variant.entry.id}')))).map(r=>r.id)`);
+  assert.deepEqual(actual,expected,`Ingredient filter ${variant.en}`);
+  assert.ok(actual.every(id=>matches.some(r=>r.id===id)),`Crop filter lost variant ${variant.en}`);
+ }
+}
+assert.equal(run("farmCropRows('', '', 'unknown').length"),1);
+assert.equal(run("farmCropRows('carrot').length"),1);
+assert.ok(run("farmingPage(new URLSearchParams('crop=carrot'))").includes('#recipes?crop=carrot'));
+assert.ok(run("detailHtml(itemById('strange-carrot'))").includes('#recipes?ingredient=strange-carrot'));
+assert.ok(run("detailHtml(itemById('carrot'))").includes('#farming?crop=carrot'));
+// The same page is authored in English without depending on DOM translation guesses.
+run("document.documentElement={lang:'en'}");
+assert.ok(!/[А-Яа-яЁё]/.test(run("makeEnglishTranslator(EN_CATALOG_TERMS,EN_UI)(farmingPage(new URLSearchParams('crop=carrot')))")), 'Untranslated farming editorial text');
+run("document.documentElement={lang:'ru'}");
 // Cooking: real ingredient membership, overlapping requirements, quantities and version scope.
 assert.equal(run('COOKING_INGREDIENTS.length'),463);
 assert.equal(run('new Set(COOKING_INGREDIENTS.map(i=>i.id)).size'),463);
@@ -116,7 +154,7 @@ for(const g of articles){
   assert.ok(g.sources.length,`Missing article sources ${g.id}`);
   for(const key of g.sources)assert.ok(run(`!!SOURCES[${JSON.stringify(key)}]`),`Unknown source ${key}`);
   for(const id of g.related)assert.ok(articles.some(a=>a.id===id),`Broken related article ${g.id} -> ${id}`);
-  for(const id of g.links)assert.ok(['guides','voyage','planets',...run('SECTIONS.map(s=>s.id)')].includes(id),`Broken catalog link ${g.id}`);
+  for(const id of g.links)assert.ok(['guides','voyage','planets','farming',...run('SECTIONS.map(s=>s.id)')].includes(id),`Broken catalog link ${g.id}`);
   const html=run(`guides(${JSON.stringify(g.id)})`);
   assert.ok(html.includes(`<h1>${g.title.replace(/&/g,'&amp;')}</h1>`),`Article detail did not render ${g.id}`);
   assert.ok(html.includes('Источники и проверка'),`No source section ${g.id}`);
@@ -147,4 +185,4 @@ assert.equal(run('EN_TIPS.length'),run('QUICK_TIPS.length'));
 for(const article of articles){const en=run('EN_GUIDES['+JSON.stringify(article.id)+']');assert.ok(en?.sections.length>=3);assert.ok(!/[А-Яа-яЁё]/.test(JSON.stringify(en)));}
 assert.equal(run('EN_GUIDES["redemption-codes"].sections[1].widget'),'codes');
 new vm.Script(fs.readFileSync(path.join(root,'locale.js'),'utf8'),{filename:'locale.js'});
-console.log('Checked English catalogue coverage, 37 guide editions, 24 tips, control labels and recipe identifiers.');
+console.log('Checked English catalogue coverage, 37 guide editions, 24 tips, control labels, recipe identifiers, 17 farming families, profit scenarios and ingredient deep links.');

@@ -1066,3 +1066,6 @@ const EN_TIPS = [
   "Flower names do not always match their dye colors."
  ]
 ];
+
+// Updated farming edition retains the existing article URL.
+Object.assign(EN_GUIDES["special-crops"], FARMING_GUIDE_EN);

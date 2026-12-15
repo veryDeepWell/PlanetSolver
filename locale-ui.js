@@ -955,3 +955,5 @@ const EN_UI = {
  "Наземные насекомые.": "Land insects.",
  "Фиалки и наземные насекомые.": "Stock flowers and land insects."
 };
+
+Object.assign(EN_UI, {"Земледелие":"Farming","Strange, Plump, Dreamcrown, рост и прибыль":"Strange, Plump, Dreamcrown, growth and profit"});
